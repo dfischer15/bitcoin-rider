@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Bitcoin Rider — ride the BTC chart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============ LANDING ============ -->
+  <section id="screen-landing">
+    <header class="topbar">
+      <img src="assets/blockstream-logo.png" alt="Blockstream" class="logo">
+    </header>
+
+    <div class="hero">
+      <div class="eyebrow">MOTOCROSS MEETS THE TIMECHAIN</div>
+      <h1>Ride the Bitcoin chart.</h1>
+      <p class="tagline">pick a period — try not to get rekt.</p>
+    </div>
+
+    <div id="data-status" class="data-status" hidden></div>
+
+    <main class="landing-grid">
+      <div class="card track-card">
+        <div class="track-head">
+          <div>
+            <span class="track-ticker">BTC-USD</span>
+            <span class="track-name">Bitcoin · <span id="track-price">—</span></span>
+          </div>
+          <div>
+            <span id="track-change" class="track-change">—</span>
+            <span id="track-difficulty" class="badge">—</span>
+          </div>
+        </div>
+
+        <div class="track-controls">
+          <div class="period-group">
+            <button class="period-btn" data-period="3M">3M</button>
+            <button class="period-btn" data-period="6M">6M</button>
+            <button class="period-btn active" data-period="1Y">1Y</button>
+            <button class="period-btn" data-period="ALL">ALL</button>
+          </div>
+          <button id="smooth-toggle" class="toggle-btn">Smooth</button>
+        </div>
+
+        <canvas id="preview-canvas"></canvas>
+
+        <div class="stats-grid">
+          <div class="stat"><div class="stat-label">POINTS</div><div class="stat-value" id="stat-points">—</div></div>
+          <div class="stat"><div class="stat-label">VOLATILITY</div><div class="stat-value mono" id="stat-vol">—</div></div>
+          <div class="stat"><div class="stat-label">MAX SLOPE</div><div class="stat-value" id="stat-slope">—</div></div>
+          <div class="stat"><div class="stat-label">PERIOD</div><div class="stat-value" id="stat-period">—</div></div>
+        </div>
+
+        <button id="ride-btn" class="btn-primary">RIDE THIS CHART</button>
+      </div>
+
+      <div class="card lb-card" id="lb-landing">
+        <div class="lb-title">TOP 10</div>
+        <div class="lb-rows"></div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      Built with real market data · Not financial advice
+    </footer>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="screen-game" hidden>
+    <canvas id="game-canvas"></canvas>
+
+    <div class="hud hud-left">
+      <div id="hud-track" class="hud-track">BTC-USD · 1Y</div>
+      <div class="hud-score"><span id="hud-pts">0</span> <span class="hud-pts-label">pts</span></div>
+      <div id="hud-air" class="hud-air grounded">Air: grounded</div>
+      <div id="hud-combo" class="hud-combo" hidden></div>
+      <div class="nitro-wrap">
+        <span class="nitro-label">NITRO</span>
+        <div class="nitro-bar"><div id="nitro-fill"></div></div>
+      </div>
+    </div>
+
+    <div id="hud-timer" class="hud hud-timer">0:00.0</div>
+
+    <div class="hud hud-right">
+      <canvas id="minimap"></canvas>
+      <div class="hud-right-btns">
+        <button id="mute-btn" class="icon-btn">🔊</button>
+        <button id="home-btn" class="icon-btn">⌂</button>
+      </div>
+    </div>
+
+    <div class="hud controls-legend">
+      <div><kbd>↑</kbd> gas</div>
+      <div><kbd>←</kbd> wheelie · backflip</div>
+      <div><kbd>→</kbd> nose dive · frontflip</div>
+      <div><kbd>Shift</kbd> nitro (earn it with tricks)</div>
+      <div><kbd>Space</kbd> jump &nbsp; <kbd>R</kbd> reset</div>
+    </div>
+
+    <div id="touch-controls" hidden>
+      <div class="touch-side touch-left">
+        <button class="touch-btn" data-touch="left">⟲</button>
+        <button class="touch-btn" data-touch="right">⟳</button>
+      </div>
+      <div class="touch-side touch-right">
+        <button class="touch-btn touch-nitro" data-touch="shift">NITRO</button>
+        <button class="touch-btn" data-touch="space">JUMP</button>
+        <button class="touch-btn touch-gas" data-touch="up">GAS</button>
+      </div>
+    </div>
+
+    <!-- results modal -->
+    <div id="results-modal" hidden>
+      <div class="card results-card">
+        <img src="assets/blockstream-logo.png" alt="Blockstream" class="logo logo-small">
+        <h2 id="results-title">REKT</h2>
+        <p id="results-sub" class="results-sub"></p>
+        <div class="stats-grid">
+          <div class="stat"><div class="stat-label">SCORE</div><div class="stat-value" id="res-score">0</div></div>
+          <div class="stat"><div class="stat-label">TIME</div><div class="stat-value" id="res-time">0s</div></div>
+          <div class="stat"><div class="stat-label">FLIPS</div><div class="stat-value" id="res-flips">0</div></div>
+          <div class="stat"><div class="stat-label">SATS</div><div class="stat-value" id="res-sats">0</div></div>
+          <div class="stat"><div class="stat-label">BIGGEST AIR</div><div class="stat-value" id="res-air">0s</div></div>
+        </div>
+
+        <div id="submit-form" class="submit-form">
+          <input id="initials-input" maxlength="3" placeholder="AAA" autocomplete="off">
+          <button id="submit-score-btn" class="btn-primary btn-small">SUBMIT SCORE</button>
+          <span id="submit-status" class="submit-status"></span>
+        </div>
+
+        <div class="card lb-card lb-inline" id="lb-results">
+          <div class="lb-title">TOP 10</div>
+          <div class="lb-rows"></div>
+        </div>
+
+        <div class="results-actions">
+          <button id="again-btn" class="btn-primary">RIDE AGAIN</button>
+          <button id="results-home-btn" class="btn-ghost">CHANGE PERIOD</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/leaderboard.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
